@@ -112,6 +112,37 @@ if ($Projeto) {
   }
   if (-not (Test-Path "$Projeto\design\tokens.css")) { Copy-Item "$repo\templates\tokens.css" "$Projeto\design\" }
 
+  # --- hooks do agents-observe no settings do projeto (necessario no Windows) ---
+  $gitbash = "C:\Program Files\Git\bin\bash.exe"
+  if (-not (Test-Path $gitbash)) { $gitbash = "C:\Program Files (x86)\Git\bin\bash.exe" }
+  $obsHook = Get-ChildItem "$HOME\.claude\plugins" -Recurse -Filter "hook.sh" -EA 0 |
+             Where-Object FullName -match "observe" | Select-Object -First 1 -Expand FullName
+  if ($obsHook -and (Test-Path $gitbash)) {
+    $obsUnix = $obsHook -replace '\\','/'
+    $sf = "$Projeto\.claude\settings.json"
+    $sj = Get-Content $sf -Raw | ConvertFrom-Json
+    if (-not $sj.hooks) { $sj | Add-Member hooks ([pscustomobject]@{}) }
+    # eventos suportados (PostToolBatch e UserPromptExpansion ficam FORA: versoes atuais rejeitam)
+    $eventos = "PostToolUse","Stop","UserPromptSubmit","SessionStart","SessionEnd",
+               "SubagentStart","SubagentStop","PostToolUseFailure","Notification","PreCompact"
+    foreach ($ev in $eventos) {
+      $cmd = "`"$gitbash`" `"$obsUnix`" $ev"
+      $entrada = [pscustomobject]@{ matcher = ""; hooks = @([pscustomobject]@{ type = "command"; command = $cmd }) }
+      if ($sj.hooks.PSObject.Properties.Name -contains $ev) {
+        $ja = @($sj.hooks.$ev) | Where-Object { $_.hooks.command -match "observe|hook\.sh" }
+        if (-not $ja) { $sj.hooks.$ev = @($sj.hooks.$ev) + $entrada }
+      } else {
+        $sj.hooks | Add-Member $ev @($entrada)
+      }
+    }
+    $sj | ConvertTo-Json -Depth 12 | Set-Content $sf -NoNewline
+    Ok "hooks do agents-observe registrados no projeto (via bash do Git)"
+  } elseif (-not (Test-Path $gitbash)) {
+    Write-Host "  AVISO: bash do Git nao encontrado - painel agents-observe nao recebera eventos." -ForegroundColor Yellow
+  } else {
+    Write-Host "  AVISO: plugin agents-observe ainda nao instalado - rode o instalador de novo apos instalar o plugin no claude." -ForegroundColor Yellow
+  }
+
   foreach ($l in ".claude/events.jsonl","graphify-out/cost.json","node_modules/",".env") {
     $gi = "$Projeto\.gitignore"
     if (-not (Test-Path $gi) -or -not (Select-String -Path $gi -Pattern ([regex]::Escape($l)) -Quiet)) { Add-Content $gi $l }
@@ -136,7 +167,7 @@ if ($Projeto) {
 6. Digite:  /gsd:new-project   e depois siga com  /gsd:go
 7. Va viver sua vida. O harness trabalha.
 
-## Acompanhe
+## Acompanhe (Docker Desktop precisa estar aberto para o painel)
 - http://localhost:3000   -> seu app nascendo (quando o dev server subir)
 - http://localhost:4981   -> agentes, tokens e custo (agents-observe)
 - graphify-out\graph.html -> anatomia do sistema (regenera a cada commit)

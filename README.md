@@ -137,6 +137,13 @@ Não. `git push` e `npm install` pedem confirmação; dependência fora do orça
 
 Este harness **orquestra** projetos de terceiros — todo o mérito das peças é dos seus autores: [GSD](https://github.com/gsd-build/get-shit-done) (TÂCHES), [Graphify](https://github.com/safishamsi/graphify), [Superdesign](https://superdesign.dev), [agents-observe](https://github.com/simple10/agents-observe) (simple10), [claude-mem](https://github.com/thedotmack/claude-mem) (thedotmack), e as skills oficiais da Anthropic.
 
+## Correções aprendidas em campo (v4.1.1)
+
+- Hooks do agents-observe são registrados no `settings.json` do projeto apontando para o `hook.sh` real do plugin — no Windows os hooks do plugin não disparam sozinhos.
+- Comandos de hook usam o **bash do Git** explicitamente (`bash` puro cai no WSL e falha em muitas máquinas).
+- Eventos `PostToolBatch` e `UserPromptExpansion` ficam fora — versões atuais do Claude Code os rejeitam e **ignoram o arquivo inteiro** de settings.
+- O painel exige **Docker Desktop aberto**.
+
 ## Licença
 
 MIT — use, modifique, repasse.
