@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(./DEPLOY.md)", "Write(./DEPLOY.md)",
+      "Edit(./STACK.md)", "Write(./STACK.md)",
+      "Edit(./.claude/budget.json)", "Write(./.claude/budget.json)",
+      "Edit(./design/tokens.css)", "Write(./design/tokens.css)",
+      "Bash(rm -rf:*)", "Read(./.env)", "Read(./.env.*)"
+    ],
+    "allow": [
+      "Bash(git:*)", "Bash(npm run:*)", "Bash(npx:*)", "Bash(node:*)",
+      "Bash(mkdir:*)", "Bash(ls:*)", "Bash(cat:*)", "Bash(touch:*)",
+      "Bash(graphify:*)", "Write", "Edit"
+    ],
+    "ask": [
+      "Bash(git push:*)", "Bash(npm install:*)", "Bash(npm i:*)",
+      "Bash(pnpm add:*)", "Bash(yarn add:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/cost-guard.js" }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "node .claude/hooks/token-guard.js" }
+        ]
+      }
+    ]
+  }
+}

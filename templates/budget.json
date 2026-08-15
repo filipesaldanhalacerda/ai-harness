@@ -1,0 +1,8 @@
+{
+  "teto_mensal_producao_reais": null,
+  "servicos_aprovados": [
+    { "nome": "", "papel": "", "custo_mes": 0 }
+  ],
+  "dependencias_aprovadas": [],
+  "_regras": "Somente o humano edita este arquivo. Lista vazia de dependencias = tudo liberado. Com itens, o cost-guard bloqueia o que nao estiver aqui."
+}
